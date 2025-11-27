@@ -194,4 +194,16 @@ class RegistrationFormState {
       isFormPosted: isFormPosted ?? this.isFormPosted,
     );
   }
+
+  bool get isPasswordValid {
+    return password.errorMessage == null;
+  }
+
+  bool get doPasswordsMatch {
+    return password.value == confirmPassword.value;
+  }
+
+  bool get canSubmit {
+    return isPasswordValid && doPasswordsMatch;
+  }
 }

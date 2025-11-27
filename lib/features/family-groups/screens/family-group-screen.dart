@@ -4,6 +4,8 @@ import 'package:my_vaccine_app/features/shared/shared.dart';
 class FamilyGroupsScreen extends StatelessWidget {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  FamilyGroupsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -35,14 +35,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
       response = await authRepository.login(email, password);
 
       if (response.user != null) {
-        _setLoggedUser(response?.user ?? UserInfo());
+        _setLoggedUser(response.user ?? UserInfo());
       }
       // final userPhotoProfile = await authRepository.getUserPhotoProfile(response.user?.token??'' );
       _setuserProfilePhoto(response.user ?? UserInfo(), response.photo);
     } on CustomError catch (e) {
       logout(e.message);
-    } catch (e) {
-      logout('Error no controlado');
+    } catch (e, st) {
+      final message = e.toString();
+      debugPrint('Login error: $message\n$st');
+      logout(message);
     }
     return response;
 
@@ -50,11 +52,29 @@ class AuthNotifier extends StateNotifier<AuthState> {
     // state =state.copyWith(user: user, authStatus: AuthStatus.authenticated)
   }
 
-  Future registerUser(RegisterUserRequest registerUserRequest) async {
+  Future<bool> registerUser(RegisterUserRequest registerUserRequest) async {
     try {
       final user = await authRepository.register(registerUserRequest);
-      _setLoggedUser(user);
-    } catch (e) {}
+
+      // No dependas del token
+      await keyValueStorageService.setKeyValue<String>(
+          'userInfo', user.toString());
+
+      // Mantén estado en notAuthenticated para que GoRouter no te mande al home
+      state = state.copyWith(
+        user: user,
+        authStatus: AuthStatus.notAuthenticated,
+        errorMessage: '',
+      );
+
+      return true; // éxito
+    } on CustomError catch (e) {
+      logout(e.message);
+      return false;
+    } catch (e) {
+      logout('Error inesperado: ${e.toString()}');
+      return false;
+    }
   }
 
   void checkAuthStatus() async {
@@ -74,11 +94,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await keyValueStorageService.setKeyValue<String>(
         'userInfo', user.toString());
 
-    // state = state.copyWith(
-    //   user: user,
-    //   authStatus: AuthStatus.authenticated,
-    //   errorMessage: '',
-    // );
+    state = state.copyWith(
+      user: user,
+      token: user.token,
+      authStatus: AuthStatus.authenticated,
+      errorMessage: '',
+    );
   }
 
   void _setLoggedUserInfo(UserInfo user) async {
