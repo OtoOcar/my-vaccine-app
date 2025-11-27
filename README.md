@@ -24,9 +24,9 @@ fvm install 3.22.1
 fvm use 3.22.1 --force
 
 4. Comandos recomendados después del cambio de versión
-fvm flutter clean
-fvm flutter pub get
-fvm flutter --version
+- fvm flutter clean
+- fvm flutter pub get
+- fvm flutter --version
 
 
 
